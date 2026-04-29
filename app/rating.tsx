@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
+  Image,
   SafeAreaView,
+  ScrollView,
+  Text,
   TextInput,
   TouchableOpacity,
-  I18nManager,
-  Image,
-  Animated,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Colors from '../constants/Colors';
+import { useRouter } from 'expo-router';
+import { useApp } from '../context/AppContext';
 import ScreenHeader from '../components/ScreenHeader';
 import StarRating from '../components/StarRating';
 import Card from '../components/Card';
@@ -20,374 +17,193 @@ import Button from '../components/Button';
 import { CLEANERS } from '../constants/mockData';
 
 export default function RatingScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
+  const { colors, t, flexDir, textAlign } = useApp();
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
-  const [selectedQualities, setSelectedQualities] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const qualities = [
-    { id: 'punctuality', label: 'الالتزام بالوقت', icon: '⏰' },
-    { id: 'quality', label: 'جودة التنظيف', icon: '✨' },
-    { id: 'professionalism', label: 'الاحترافية', icon: '📋' },
-    { id: 'kindness', label: 'التعامل الراقي', icon: '❤️' },
-  ];
+  const [selected, setSelected] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const cleaner = CLEANERS[0];
-  const characterCount = feedback.length;
-  const maxCharacters = 500;
+  const max = 500;
 
-  const toggleQuality = (id: string) => {
-    setSelectedQualities((prev) =>
-      prev.includes(id) ? prev.filter((q) => q !== id) : [...prev, id]
-    );
+  const qualities = [
+    { id: 'punctuality', label: t('punctuality'), icon: '⏰' },
+    { id: 'quality', label: t('cleanliness'), icon: '✨' },
+    { id: 'professionalism', label: t('professionalism'), icon: '📋' },
+    { id: 'kindness', label: t('kindness'), icon: '❤️' },
+  ];
+
+  const ratingLabel = (r: number) => {
+    if (r === 1) return t('poor');
+    if (r === 2) return t('average');
+    if (r === 3) return t('good');
+    if (r === 4) return t('excellent');
+    if (r === 5) return t('amazing');
+    return '';
   };
 
-  const handleSubmitRating = async () => {
-    if (rating === 0) {
-      alert('يرجى اختيار تقييم');
-      return;
-    }
+  const toggle = (id: string) =>
+    setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
-    setIsSubmitting(true);
-    console.log('Submitting rating:', {
-      rating,
-      feedback,
-      qualities: selectedQualities,
-      cleanerId: cleaner.id,
-    });
-
-    // Simulate API call
+  const submit = () => {
+    if (rating === 0) return;
+    setSubmitting(true);
     setTimeout(() => {
-      setIsSubmitting(false);
-      alert('شكراً على التقييم!');
-      navigation.goBack();
-    }, 1500);
-  };
-
-  const handleBackPress = () => {
-    navigation.goBack();
+      setSubmitting(false);
+      router.replace('/(tabs)/home');
+    }, 800);
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background.white }}>
       <ScreenHeader
-        title="تقييم الخدمة"
-        subtitle="كيف كانت تجربتك اليوم؟"
-        onBackPress={handleBackPress}
+        title={t('rateService')}
+        subtitle={t('howWasExperience')}
+        onBackPress={() => router.back()}
       />
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Cleaner Info Card */}
-        <Card style={styles.cleanerCard}>
-          <View style={[styles.cleanerHeader, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-            <Image source={{ uri: cleaner.avatar }} style={styles.cleanerAvatar} />
+      <ScrollView style={{ flex: 1, paddingHorizontal: 16, paddingTop: 12 }} showsVerticalScrollIndicator={false}>
+        <Card style={{ marginBottom: 20 }}>
+          <View style={{ flexDirection: flexDir, alignItems: 'center' }}>
+            <Image
+              source={{ uri: cleaner.avatar }}
+              style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.background.light }}
+            />
             <View
-              style={[
-                styles.cleanerInfo,
-                {
-                  marginRight: I18nManager.isRTL ? 0 : 12,
-                  marginLeft: I18nManager.isRTL ? 12 : 0,
-                  alignItems: I18nManager.isRTL ? 'flex-end' : 'flex-start',
-                },
-              ]}
+              style={{
+                flex: 1,
+                marginHorizontal: 12,
+                alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start',
+              }}
             >
-              <Text style={styles.cleanerName}>{cleaner.name}</Text>
-              <Text style={styles.cleanerRole}>{cleaner.role}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text.dark }}>
+                {cleaner.name}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.text.gray, marginTop: 2 }}>
+                {cleaner.role}
+              </Text>
             </View>
           </View>
         </Card>
 
-        {/* Star Rating */}
-        <View style={styles.ratingSection}>
-          <Text style={[styles.ratingPrompt, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
-            قيم تجربتك مع {cleaner.name.split(' ')[0]}
+        {/* Stars */}
+        <View
+          style={{
+            alignItems: 'center',
+            paddingVertical: 20,
+            backgroundColor: colors.background.light,
+            borderRadius: 16,
+            marginBottom: 20,
+            paddingHorizontal: 16,
+          }}
+        >
+          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text.dark, marginBottom: 16, textAlign: 'center' }}>
+            {t('rateExperience')} {cleaner.name.split(' ')[0]}
           </Text>
-          <StarRating
-            rating={rating}
-            onRatingChange={setRating}
-            size={48}
-            interactive
-            showLabel={true}
-          />
+          <StarRating rating={rating} onRatingChange={setRating} size={44} interactive />
           {rating > 0 && (
-            <Text style={styles.ratingDescr}>
-              {rating === 1 && 'سيء'}
-              {rating === 2 && 'متوسط'}
-              {rating === 3 && 'جيد'}
-              {rating === 4 && 'ممتاز'}
-              {rating === 5 && 'رائع جداً'}
+            <Text style={{ fontSize: 14, color: colors.primary.green, marginTop: 8, fontWeight: '700' }}>
+              {ratingLabel(rating)}
             </Text>
           )}
         </View>
 
-        {/* Feedback Text */}
-        <View style={styles.feedbackSection}>
-          <Text style={[styles.feedbackLabel, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
-            شاركنا رأيك
-          </Text>
-          <Text style={[styles.feedbackHelper, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
-            اكتب ملاحظاتك عن الخدمة، رأيك يساعدنا على التحسين
-          </Text>
-          <View style={styles.textInputContainer}>
-            <TextInput
-              style={styles.textInput}
-              placeholder="اكتب تقييمك هنا..."
-              placeholderTextColor={Colors.text.gray}
-              value={feedback}
-              onChangeText={setFeedback}
-              multiline
-              maxLength={maxCharacters}
-              textAlignVertical="top"
-            />
-            <Text style={styles.characterCount}>
-              {characterCount}/{maxCharacters}
-            </Text>
-          </View>
-        </View>
-
-        {/* Quality Tags */}
-        <View style={styles.qualitiesSection}>
-          <Text style={[styles.qualitiesLabel, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
-            ما الذي أعجبك في الخدمة؟
-          </Text>
-          <View
-            style={[
-              styles.qualitiesGrid,
-              { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-            ]}
-          >
-            {qualities.map((quality) => (
+        {/* Quality tags */}
+        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text.dark, marginBottom: 12, textAlign }}>
+          {t('whatYouLiked')}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
+          {qualities.map((q) => {
+            const isSel = selected.includes(q.id);
+            return (
               <TouchableOpacity
-                key={quality.id}
-                style={[
-                  styles.qualityTag,
-                  selectedQualities.includes(quality.id) && styles.qualityTagSelected,
-                ]}
-                onPress={() => toggleQuality(quality.id)}
+                key={q.id}
+                onPress={() => toggle(q.id)}
+                style={{
+                  width: '48%',
+                  paddingVertical: 14,
+                  paddingHorizontal: 8,
+                  borderWidth: 2,
+                  borderColor: isSel ? colors.primary.green : colors.border.light,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  backgroundColor: isSel ? colors.background.lightTeal : colors.background.white,
+                }}
               >
-                <Text style={styles.qualityIcon}>{quality.icon}</Text>
+                <Text style={{ fontSize: 22, marginBottom: 6 }}>{q.icon}</Text>
                 <Text
-                  style={[
-                    styles.qualityText,
-                    selectedQualities.includes(quality.id) && styles.qualityTextSelected,
-                  ]}
+                  style={{
+                    fontSize: 12,
+                    color: isSel ? colors.primary.darkGreen : colors.text.dark,
+                    fontWeight: isSel ? '700' : '500',
+                    textAlign: 'center',
+                  }}
                 >
-                  {quality.label}
+                  {q.label}
                 </Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            );
+          })}
         </View>
 
-        {/* Important Notice */}
-        <Card style={styles.noticeCard} background={Colors.background.lightTeal}>
-          <View style={[styles.noticeContent, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-            <Text style={styles.noticeIcon}>✓</Text>
-            <Text style={styles.noticeText}>
-              نحرص على تقديم أفضل الخدمات بناءً على ملاحظاتك
-            </Text>
+        {/* Feedback */}
+        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text.dark, marginBottom: 4, textAlign }}>
+          {t('shareOpinion')}
+        </Text>
+        <Text style={{ fontSize: 11, color: colors.text.gray, marginBottom: 10, textAlign }}>
+          {t('feedbackPlaceholder')}
+        </Text>
+        <TextInput
+          value={feedback}
+          onChangeText={setFeedback}
+          multiline
+          maxLength={max}
+          textAlignVertical="top"
+          placeholderTextColor={colors.text.gray}
+          style={{
+            borderWidth: 1,
+            borderColor: colors.border.light,
+            borderRadius: 10,
+            padding: 12,
+            minHeight: 100,
+            backgroundColor: colors.background.light,
+            fontSize: 13,
+            color: colors.text.dark,
+            textAlign,
+          }}
+        />
+        <Text style={{ fontSize: 10, color: colors.text.gray, marginTop: 6, textAlign }}>
+          {feedback.length}/{max}
+        </Text>
+
+        <Card style={{ marginTop: 20, marginBottom: 16, backgroundColor: colors.background.lightTeal }}>
+          <View style={{ flexDirection: flexDir, alignItems: 'center', gap: 10 }}>
+            <Text style={{ fontSize: 22 }}>✓</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 12, color: colors.primary.darkGreen, fontWeight: '700', textAlign }}>
+                {t('yourRatingMatters')}
+              </Text>
+              <Text style={{ fontSize: 10, color: colors.text.gray, marginTop: 2, textAlign }}>
+                {t('yourRatingMattersDesc')}
+              </Text>
+            </View>
           </View>
         </Card>
 
-        {/* Submit Button */}
         <Button
-          title="إرسال التقييم"
-          variant="primary"
-          onPress={handleSubmitRating}
-          loading={isSubmitting}
-          style={styles.submitButton}
+          title={t('submitRating')}
+          onPress={submit}
+          loading={submitting}
+          disabled={rating === 0}
+          style={{ marginBottom: 12 }}
         />
-
-        {/* Skip Option */}
-        <TouchableOpacity
-          onPress={handleBackPress}
-          style={styles.skipButton}
-        >
-          <Text style={styles.skipText}>تخطي التقييم</Text>
+        <TouchableOpacity onPress={() => router.back()} style={{ paddingVertical: 12, marginBottom: 24, alignItems: 'center' }}>
+          <Text style={{ fontSize: 13, color: colors.text.gray, fontWeight: '600' }}>
+            {t('skip')}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background.white,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  cleanerCard: {
-    marginBottom: 24,
-  },
-  cleanerHeader: {
-    alignItems: 'center',
-  },
-  cleanerAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.background.light,
-  },
-  cleanerInfo: {
-    flex: 1,
-  },
-  cleanerName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 2,
-  },
-  cleanerRole: {
-    fontSize: 13,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  ratingSection: {
-    alignItems: 'center',
-    marginBottom: 28,
-    paddingVertical: 20,
-    backgroundColor: Colors.background.light,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-  },
-  ratingPrompt: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 16,
-  },
-  ratingDescr: {
-    fontSize: 13,
-    color: Colors.primary.green,
-    fontFamily: 'Arial',
-    marginTop: 12,
-    fontWeight: '600',
-  },
-  feedbackSection: {
-    marginBottom: 24,
-  },
-  feedbackLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 4,
-  },
-  feedbackHelper: {
-    fontSize: 12,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-    marginBottom: 10,
-    lineHeight: 16,
-  },
-  textInputContainer: {
-    position: 'relative',
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: Colors.border.light,
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    minHeight: 100,
-    backgroundColor: Colors.background.light,
-    fontSize: 13,
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
-  },
-  characterCount: {
-    fontSize: 11,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-    marginTop: 6,
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
-  },
-  qualitiesSection: {
-    marginBottom: 24,
-  },
-  qualitiesLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 12,
-  },
-  qualitiesGrid: {
-    flexWrap: 'wrap',
-    gap: 10,
-    justifyContent: 'space-between',
-  },
-  qualityTag: {
-    flex: 1,
-    minWidth: '48%',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    borderWidth: 2,
-    borderColor: Colors.border.light,
-    borderRadius: 8,
-    alignItems: 'center',
-    backgroundColor: Colors.background.white,
-  },
-  qualityTagSelected: {
-    borderColor: Colors.primary.blue,
-    backgroundColor: Colors.background.lightBlue,
-  },
-  qualityIcon: {
-    fontSize: 20,
-    marginBottom: 4,
-  },
-  qualityText: {
-    fontSize: 11,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  qualityTextSelected: {
-    color: Colors.primary.blue,
-    fontWeight: '600',
-  },
-  noticeCard: {
-    marginBottom: 24,
-    padding: 12,
-  },
-  noticeContent: {
-    alignItems: 'center',
-    gap: 10,
-  },
-  noticeIcon: {
-    fontSize: 20,
-    color: Colors.primary.green,
-  },
-  noticeText: {
-    flex: 1,
-    fontSize: 12,
-    color: Colors.primary.teal,
-    fontFamily: 'Arial',
-    fontWeight: '500',
-    lineHeight: 16,
-    textAlign: I18nManager.isRTL ? 'right' : 'left',
-  },
-  submitButton: {
-    marginBottom: 12,
-  },
-  skipButton: {
-    paddingVertical: 12,
-    marginBottom: 24,
-    alignItems: 'center',
-  },
-  skipText: {
-    fontSize: 13,
-    color: Colors.primary.green,
-    fontFamily: 'Arial',
-    fontWeight: '600',
-  },
-});

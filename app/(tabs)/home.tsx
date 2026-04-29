@@ -1,88 +1,326 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   SafeAreaView,
-  I18nManager,
   TouchableOpacity,
-  FlatList,
   Image,
+  TextInput,
+  ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Colors from '../../constants/Colors';
+import { useRouter } from 'expo-router';
+import { useApp } from '../../context/AppContext';
 import Card from '../../components/Card';
 import ServiceCard from '../../components/ServiceCard';
 import CleanerCard from '../../components/CleanerCard';
+import AppMap, { MapMarker } from '../../components/AppMap';
 import { SERVICES, CLEANERS, USER_PROFILE } from '../../constants/mockData';
 
+const CATEGORY_KEYS: Array<{ key: 'all' | 'homes' | 'offices' | 'furniture' | 'others'; icon: string }> = [
+  { key: 'all', icon: '✨' },
+  { key: 'homes', icon: '🏠' },
+  { key: 'offices', icon: '🏢' },
+  { key: 'furniture', icon: '🛋️' },
+  { key: 'others', icon: '🧽' },
+];
+
 export default function HomeScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
+  const {
+    colors,
+    t,
+    flexDir,
+    textAlign,
+    isRTL,
+    location,
+    locationLoading,
+    locationError,
+    requestLocation,
+    addresses,
+  } = useApp();
+
   const [selectedCleaner, setSelectedCleaner] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState<'all' | 'homes' | 'offices' | 'furniture' | 'others'>('all');
 
   const handleServicePress = (serviceId: string) => {
-    console.log('Selected service:', serviceId);
+    router.push(`/booking?service=${serviceId}`);
   };
 
-  const handleCleanerPress = (cleanerId: string) => {
-    setSelectedCleaner(cleanerId);
-  };
+  // Build map markers: user + nearby cleaners (synthetic offsets if no real positions)
+  const markers: MapMarker[] = useMemo(() => {
+    const list: MapMarker[] = [
+      {
+        id: 'me',
+        latitude: location.latitude,
+        longitude: location.longitude,
+        isUser: true,
+        label: t('yourLocation'),
+      },
+    ];
+    CLEANERS.forEach((c, i) => {
+      list.push({
+        id: c.id,
+        latitude: location.latitude + (i + 1) * 0.004 * (i % 2 === 0 ? 1 : -1),
+        longitude: location.longitude + (i + 1) * 0.005 * (i % 2 === 0 ? -1 : 1),
+        label: c.name,
+        color: colors.primary.green,
+      });
+    });
+    return list;
+  }, [location.latitude, location.longitude, colors.primary.green, t]);
+
+  const userName = USER_PROFILE.name.split(' ')[0];
+  const greeting = `${t('hello')}، ${userName} 👋`;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView 
-        style={styles.content}
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background.white }}>
+      <ScrollView
+        style={{ flex: 1, paddingHorizontal: 16 }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
-        <View style={styles.header}>
-          <View style={[styles.headerContent, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
+        <View style={{ marginTop: 16, marginBottom: 16 }}>
+          <View style={{ flexDirection: flexDir, alignItems: 'center' }}>
             <Image
               source={{ uri: USER_PROFILE.avatar }}
-              style={styles.avatar}
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                marginHorizontal: 12,
+                backgroundColor: colors.background.light,
+              }}
             />
-            <View style={[styles.greetingContainer, { alignItems: I18nManager.isRTL ? 'flex-end' : 'flex-start' }]}>
-              <Text style={styles.greeting}>مرحباً، {USER_PROFILE.name.split(' ')[0]} 👋</Text>
-              <Text style={styles.subtext}>كيف يمكننا مساعدتك اليوم؟</Text>
+            <View style={{ flex: 1, alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text.dark, marginBottom: 2 }}>
+                {greeting}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.text.gray }}>
+                {t('howCanWeHelp')}
+              </Text>
             </View>
+            <TouchableOpacity
+              onPress={() => router.push('/(tabs)/messages')}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: colors.background.light,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ fontSize: 18 }}>🔔</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Map Placeholder */}
-        <Card style={styles.mapCard} shadow padding={0}>
-          <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapText}>🗺️ الخريطة</Text>
-            <Text style={styles.mapSubtext}>عرض العمال بالقرب منك</Text>
-          </View>
-        </Card>
+        {/* Search */}
+        <View
+          style={{
+            flexDirection: flexDir,
+            alignItems: 'center',
+            backgroundColor: colors.background.light,
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            marginBottom: 16,
+          }}
+        >
+          <Text style={{ fontSize: 16, marginHorizontal: 6, color: colors.text.gray }}>🔍</Text>
+          <TextInput
+            value={search}
+            onChangeText={setSearch}
+            placeholder={t('searchService')}
+            placeholderTextColor={colors.text.gray}
+            style={{
+              flex: 1,
+              paddingVertical: 10,
+              color: colors.text.dark,
+              fontSize: 13,
+              textAlign,
+            }}
+          />
+        </View>
 
-        {/* Services Section */}
-        <View style={styles.section}>
-          <View style={[styles.sectionHeader, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-            <Text style={styles.sectionTitle}>خدماتنا</Text>
-            <TouchableOpacity style={styles.viewAllLink}>
-              <Text style={styles.viewAllText}>عرض الكل</Text>
+        {/* Categories chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingVertical: 4, gap: 8, flexDirection: flexDir }}
+          style={{ marginBottom: 12 }}
+        >
+          {CATEGORY_KEYS.map((c) => {
+            const active = category === c.key;
+            return (
+              <TouchableOpacity
+                key={c.key}
+                onPress={() => setCategory(c.key)}
+                style={{
+                  flexDirection: flexDir,
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
+                  backgroundColor: active ? colors.primary.green : colors.background.light,
+                  borderRadius: 20,
+                }}
+              >
+                <Text style={{ fontSize: 14 }}>{c.icon}</Text>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: active ? '#fff' : colors.text.dark,
+                    fontWeight: '600',
+                  }}
+                >
+                  {t(c.key)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Real Map */}
+        <Card style={{ marginBottom: 16, overflow: 'hidden' }} shadow padding={0}>
+          <View
+            style={{
+              flexDirection: flexDir,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+            }}
+          >
+            <View style={{ flex: 1, alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start' }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text.dark }}>
+                📍 {t('yourLocation')}
+              </Text>
+              <Text
+                style={{ fontSize: 11, color: colors.text.gray, marginTop: 2 }}
+                numberOfLines={1}
+              >
+                {locationLoading
+                  ? t('detectingLocation')
+                  : locationError
+                  ? t('locationDenied')
+                  : location.address || `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => requestLocation()}
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                backgroundColor: colors.primary.green,
+                borderRadius: 8,
+                flexDirection: flexDir,
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              {locationLoading ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={{ fontSize: 12 }}>🎯</Text>
+              )}
+              <Text style={{ fontSize: 11, color: '#fff', fontWeight: '600' }}>
+                {t('centerOnMe')}
+              </Text>
             </TouchableOpacity>
           </View>
-          <View style={styles.servicesGrid}>
+          <AppMap
+            latitude={location.latitude}
+            longitude={location.longitude}
+            zoom={14}
+            markers={markers}
+            height={200}
+            borderRadius={0}
+          />
+        </Card>
+
+        {/* Saved address quick row */}
+        {addresses.length > 0 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, paddingBottom: 4, flexDirection: flexDir }}
+            style={{ marginBottom: 16 }}
+          >
+            {addresses.map((a) => (
+              <TouchableOpacity
+                key={a.id}
+                onPress={() => router.push('/addresses')}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  backgroundColor: colors.background.lightTeal,
+                  borderRadius: 10,
+                  minWidth: 140,
+                  alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start',
+                }}
+              >
+                <Text style={{ fontSize: 12, color: colors.primary.darkGreen, fontWeight: '700' }}>
+                  📍 {t(a.label as any) || a.label}
+                </Text>
+                <Text style={{ fontSize: 10, color: colors.text.gray, marginTop: 2 }} numberOfLines={1}>
+                  {a.address}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              onPress={() => router.push('/edit-address')}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+                backgroundColor: colors.background.light,
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: colors.border.medium,
+                borderStyle: 'dashed' as any,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ fontSize: 12, color: colors.primary.green, fontWeight: '600' }}>
+                + {t('addNewAddress')}
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        )}
+
+        {/* Services Section */}
+        <View style={{ marginBottom: 20 }}>
+          <View style={{ flexDirection: flexDir, justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text.dark }}>
+              {t('ourServices')}
+            </Text>
+            <TouchableOpacity onPress={() => router.push('/services')}>
+              <Text style={{ fontSize: 13, color: colors.primary.green, fontWeight: '600' }}>
+                {t('viewAll')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View>
             {SERVICES.slice(0, 2).map((service) => (
-              <ServiceCard
-                key={service.id}
-                {...service}
-                onPress={() => handleServicePress(service.id)}
-              />
+              <ServiceCard key={service.id} {...service} onPress={() => handleServicePress(service.id)} />
             ))}
           </View>
         </View>
 
         {/* Cleaners Section */}
-        <View style={styles.section}>
-          <View style={[styles.sectionHeader, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-            <Text style={styles.sectionTitle}>عمال نظافة بالقرب منك</Text>
-            <TouchableOpacity style={styles.viewAllLink}>
-              <Text style={styles.viewAllText}>عرض الكل</Text>
+        <View style={{ marginBottom: 24 }}>
+          <View style={{ flexDirection: flexDir, justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text.dark }}>
+              {t('nearbyCleaners')}
+            </Text>
+            <TouchableOpacity>
+              <Text style={{ fontSize: 13, color: colors.primary.green, fontWeight: '600' }}>
+                {t('viewAll')}
+              </Text>
             </TouchableOpacity>
           </View>
           {CLEANERS.map((cleaner) => (
@@ -90,7 +328,7 @@ export default function HomeScreen() {
               key={cleaner.id}
               {...cleaner}
               selected={selectedCleaner === cleaner.id}
-              onPress={() => handleCleanerPress(cleaner.id)}
+              onPress={() => setSelectedCleaner(cleaner.id)}
               showAvailable
             />
           ))}
@@ -99,89 +337,3 @@ export default function HomeScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background.white,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
-  header: {
-    marginTop: 12,
-    marginBottom: 20,
-  },
-  headerContent: {
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginRight: 12,
-    marginLeft: 12,
-    backgroundColor: Colors.background.light,
-  },
-  greetingContainer: {
-    flex: 1,
-  },
-  greeting: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 2,
-  },
-  subtext: {
-    fontSize: 13,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  mapCard: {
-    marginBottom: 20,
-    backgroundColor: Colors.background.lightBlue,
-  },
-  mapPlaceholder: {
-    paddingVertical: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  mapText: {
-    fontSize: 24,
-    marginBottom: 8,
-  },
-  mapSubtext: {
-    fontSize: 13,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-  },
-  viewAllLink: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  viewAllText: {
-    fontSize: 13,
-    color: Colors.primary.green,
-    fontWeight: '500',
-    fontFamily: 'Arial',
-  },
-  servicesGrid: {
-    marginBottom: 8,
-  },
-});

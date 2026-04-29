@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
-import Colors from '../constants/Colors';
+import { View, ViewStyle } from 'react-native';
+import { useApp } from '../context/AppContext';
 
 interface CardProps {
   children: React.ReactNode;
-  style?: ViewStyle;
+  style?: ViewStyle | ViewStyle[];
   padding?: number;
   shadow?: boolean;
   background?: string;
@@ -15,35 +15,31 @@ export default function Card({
   style,
   padding = 16,
   shadow = true,
-  background = Colors.background.white,
+  background,
 }: CardProps) {
+  const { colors, theme } = useApp();
   return (
     <View
       style={[
-        styles.card,
         {
+          borderRadius: 12,
+          overflow: 'hidden',
           padding,
-          backgroundColor: background,
-          ...(shadow && styles.shadow),
+          backgroundColor: background ?? colors.background.white,
+          ...(shadow
+            ? {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: theme === 'dark' ? 0.4 : 0.1,
+                shadowRadius: 4,
+                elevation: 3,
+              }
+            : {}),
         },
-        style,
+        style as any,
       ]}
     >
       {children}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  shadow: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-});

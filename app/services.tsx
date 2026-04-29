@@ -1,70 +1,33 @@
-import React, { useState } from 'react';
-import {
-  View,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  FlatList,
-  I18nManager,
-} from 'react-native';
+import React from 'react';
+import { FlatList, SafeAreaView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Colors from '../constants/Colors';
+import { useApp } from '../context/AppContext';
 import ScreenHeader from '../components/ScreenHeader';
 import ServiceCard from '../components/ServiceCard';
 import { SERVICES } from '../constants/mockData';
 
 export default function ServicesScreen() {
   const router = useRouter();
-
-  const handleServicePress = (serviceId: string) => {
-    console.log('Service selected:', serviceId);
-    router.push('/booking');
-  };
-
-  const handleBackPress = () => {
-    router.back();
-  };
-
-  const renderServiceItem = ({ item }: { item: typeof SERVICES[0] }) => (
-    <View style={styles.serviceItem}>
-      <ServiceCard
-        {...item}
-        onPress={() => handleServicePress(item.id)}
-      />
-    </View>
-  );
+  const { colors, t } = useApp();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background.white }}>
       <ScreenHeader
-        title="خدماتنا"
-        subtitle="اختر الخدمة التي تناسب احتياجاتك"
-        onBackPress={handleBackPress}
+        title={t('ourServices')}
+        subtitle={t('selectService')}
+        onBackPress={() => router.back()}
       />
-      
       <FlatList
         data={SERVICES}
-        renderItem={renderServiceItem}
         keyExtractor={(item) => item.id}
-        scrollEnabled={true}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <View style={{ marginBottom: 12 }}>
+            <ServiceCard {...item} onPress={() => router.push(`/booking?service=${item.id}`)} />
+          </View>
+        )}
       />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background.white,
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    paddingBottom: 24,
-  },
-  serviceItem: {
-    marginBottom: 12,
-  },
-});

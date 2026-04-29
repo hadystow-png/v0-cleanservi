@@ -1,4 +1,47 @@
-export default {
+export type ThemeMode = 'light' | 'dark';
+
+export interface ColorPalette {
+  primary: {
+    blue: string;
+    green: string;
+    darkGreen: string;
+    teal: string;
+    lightBlue: string;
+  };
+  secondary: {
+    navy: string;
+    yellow: string;
+    orange: string;
+    purple: string;
+  };
+  background: {
+    white: string;
+    light: string;
+    lightTeal: string;
+    lightBlue: string;
+  };
+  text: {
+    dark: string;
+    gray: string;
+    light: string;
+  };
+  border: {
+    light: string;
+    medium: string;
+  };
+  status: {
+    success: string;
+    error: string;
+    warning: string;
+    info: string;
+  };
+  gradient: {
+    blueToTeal: string[];
+    greenToTeal: string[];
+  };
+}
+
+export const lightColors: ColorPalette = {
   primary: {
     blue: '#3B82F6',
     green: '#10B981',
@@ -38,3 +81,47 @@ export default {
     greenToTeal: ['#10B981', '#06B6D4'],
   },
 };
+
+export const darkColors: ColorPalette = {
+  primary: {
+    blue: '#60A5FA',
+    green: '#34D399',
+    darkGreen: '#10B981',
+    teal: '#22D3EE',
+    lightBlue: '#818CF8',
+  },
+  secondary: {
+    navy: '#F9FAFB',
+    yellow: '#FCD34D',
+    orange: '#FB923C',
+    purple: '#C084FC',
+  },
+  background: {
+    white: '#1F2937',
+    light: '#111827',
+    lightTeal: '#064E3B',
+    lightBlue: '#1E3A8A',
+  },
+  text: {
+    dark: '#F9FAFB',
+    gray: '#9CA3AF',
+    light: '#6B7280',
+  },
+  border: {
+    light: '#374151',
+    medium: '#4B5563',
+  },
+  status: {
+    success: '#34D399',
+    error: '#F87171',
+    warning: '#FBBF24',
+    info: '#60A5FA',
+  },
+  gradient: {
+    blueToTeal: ['#60A5FA', '#22D3EE'],
+    greenToTeal: ['#34D399', '#22D3EE'],
+  },
+};
+
+// Backwards-compatible default export = light palette.
+export default lightColors;

@@ -1,13 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  I18nManager,
-} from 'react-native';
-import Colors from '../constants/Colors';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { useApp } from '../context/AppContext';
 import Card from './Card';
 
 interface ServiceCardProps {
@@ -21,83 +14,40 @@ interface ServiceCardProps {
 }
 
 export default function ServiceCard({
-  id,
   title,
   description,
   image,
   startingPrice,
   onPress,
-  currency = 'ر.س',
+  currency,
 }: ServiceCardProps) {
+  const { colors, t, textAlign, isRTL } = useApp();
+  const cur = currency ?? t('currency');
   return (
-    <TouchableOpacity onPress={onPress} style={styles.container} activeOpacity={0.8}>
-      <Card style={styles.card}>
+    <TouchableOpacity onPress={onPress} style={{ marginBottom: 16 }} activeOpacity={0.85}>
+      <Card style={{ overflow: 'hidden', padding: 0 }}>
         <Image
           source={{ uri: image }}
-          style={styles.image}
+          style={{ width: '100%', height: 140, backgroundColor: colors.background.light }}
           defaultSource={require('../assets/placeholder.png')}
         />
-        <View style={styles.content}>
-          <Text style={[styles.title, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
+        <View style={{ padding: 16 }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text.dark, marginBottom: 4, textAlign }}>
             {title}
           </Text>
-          <Text style={[styles.description, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
+          <Text style={{ fontSize: 13, color: colors.text.gray, marginBottom: 12, lineHeight: 18, textAlign }}>
             {description}
           </Text>
-          <View style={styles.footer}>
-            <Text style={styles.price}>
-              ابتداءً من {startingPrice} {currency}
+          <View style={{ flexDirection: isRTL ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: colors.primary.green }}>
+              {t('startingFrom')} {startingPrice} {cur}
             </Text>
-            <Text style={styles.arrow}>{I18nManager.isRTL ? '←' : '→'}</Text>
+            <Text style={{ fontSize: 18, color: colors.primary.green }}>
+              {isRTL ? '←' : '→'}
+            </Text>
           </View>
         </View>
       </Card>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-  },
-  card: {
-    overflow: 'hidden',
-  },
-  image: {
-    width: '100%',
-    height: 140,
-    backgroundColor: Colors.background.light,
-  },
-  content: {
-    padding: 16,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 4,
-  },
-  description: {
-    fontSize: 13,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-    marginBottom: 12,
-    lineHeight: 18,
-  },
-  footer: {
-    flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  price: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.primary.green,
-    fontFamily: 'Arial',
-  },
-  arrow: {
-    fontSize: 18,
-    color: Colors.primary.green,
-  },
-});

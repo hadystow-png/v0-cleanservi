@@ -12,14 +12,28 @@ An Arabic-language (RTL) cleaning services mobile app built with Expo + Expo Rou
 
 ## Project Layout
 - `app/` — Expo Router screens
-  - `_layout.tsx` — Root stack layout, enables RTL
+  - `_layout.tsx` — Root stack wrapped in `AppProvider` (RN `StatusBar` reflects current theme)
   - `index.tsx` — Redirects `/` to `/home`
-  - `(tabs)/` — Bottom tab group (home, bookings, offers, messages, profile)
-  - `booking.tsx`, `services.tsx`, `tracking.tsx`, `rating.tsx` — Detail screens
-- `components/` — Reusable UI components (Button, Card, ServiceCard, CleanerCard, ScreenHeader, StarRating)
-- `constants/` — `Colors.ts`, `mockData.ts`
-- `context/` — `BookingContext.tsx`
-- `assets/` — App icons, splash, placeholder image (placeholders generated for the import)
+  - `(tabs)/` — Bottom tab group (home, bookings, offers, messages, profile) — themed `NavigationContainer` keyed on theme
+  - `booking.tsx`, `services.tsx`, `tracking.tsx`, `rating.tsx`, `addresses.tsx`, `edit-address.tsx` — Detail screens (all map-driven where relevant)
+- `components/` — Reusable UI (Button, Card, ServiceCard, CleanerCard, ScreenHeader, StarRating, **AppMap**)
+  - `AppMap.tsx` — Universal Leaflet map (CDN-loaded on web, native fallback). Supports markers, draggable center pin with `onLocationChange`, route polyline, light/dark CartoDB tiles
+- `constants/` — `Colors.ts` (light/dark palettes, default = light), `translations.ts` (full ar/en dictionary), `mockData.ts`
+- `context/`
+  - `AppContext.tsx` — Unified provider (theme + i18n + addresses + location + booking state) persisted via `@react-native-async-storage/async-storage`. Uses `navigator.geolocation` on web with Nominatim reverse geocoding (no API key)
+  - `BookingContext.tsx` — Backwards-compat re-export shim
+- `assets/` — App icons, splash, placeholder image
+
+## Theming, RTL & i18n
+- Light/dark mode is toggled per-component via `useApp().colors`; both themes persist to AsyncStorage. The map tiles swap between CartoDB Positron (light) and Dark Matter (dark) automatically.
+- RTL is handled per-component (`flexDir`, `textAlign`, `isRTL` from context) instead of `I18nManager.forceRTL` so the language switch is instant — no native reload required.
+- All user-facing strings live in `constants/translations.ts` under `ar` and `en`. Use `t(key)` from `useApp()`.
+
+## Maps & Location
+- Real interactive maps via Leaflet 1.9.4 (CDN-injected once). No API key required.
+- Geolocation: browser API on web, with graceful fallback to Riyadh (24.7136, 46.6753) when permission is denied or unavailable.
+- Reverse geocoding: free Nominatim endpoint, language-aware (`accept-language=ar|en`).
+- The address picker (`app/edit-address.tsx`) drags the map center as the pin, then resolves the address on `moveend`.
 
 ## Running in Replit
 - Workflow `Start application` runs `npx expo start --web --port 5000 --host lan` on port 5000 (webview output).

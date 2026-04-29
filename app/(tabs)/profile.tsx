@@ -1,418 +1,422 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  I18nManager,
-  TouchableOpacity,
   Image,
+  SafeAreaView,
+  ScrollView,
   Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import Colors from '../../constants/Colors';
+import { useRouter } from 'expo-router';
+import { useApp } from '../../context/AppContext';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
-import { USER_PROFILE, SAVED_ADDRESSES, PAYMENT_METHODS } from '../../constants/mockData';
+import { USER_PROFILE, PAYMENT_METHODS } from '../../constants/mockData';
 
 export default function ProfileScreen() {
-  const navigation = useNavigation();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [expandedAddresses, setExpandedAddresses] = useState(false);
+  const router = useRouter();
+  const {
+    colors,
+    t,
+    flexDir,
+    textAlign,
+    isRTL,
+    theme,
+    toggleTheme,
+    language,
+    setLanguage,
+    addresses,
+  } = useApp();
+
+  const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
+
+  const settingsItems = [
+    {
+      icon: '💳',
+      title: t('paymentMethods'),
+      subtitle: t('paymentMethodsDesc'),
+      onPress: () => {},
+    },
+    {
+      icon: '📦',
+      title: t('orderHistory'),
+      subtitle: t('orderHistoryDesc'),
+      onPress: () => router.push('/(tabs)/bookings'),
+    },
+    {
+      icon: '🎁',
+      title: t('offersDiscounts'),
+      subtitle: t('offersDescDesc'),
+      onPress: () => router.push('/(tabs)/offers'),
+    },
+    {
+      icon: '⚙️',
+      title: t('settings'),
+      subtitle: t('settingsDesc'),
+      onPress: () => {},
+    },
+    {
+      icon: '🎧',
+      title: t('helpSupport'),
+      subtitle: t('helpSupportDesc'),
+      onPress: () => {},
+    },
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background.light }}>
+      <ScrollView style={{ flex: 1, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View style={styles.header}>
-          <Text style={[styles.title, { textAlign: I18nManager.isRTL ? 'right' : 'left' }]}>
-            الملف الشخصي
+        <View style={{ marginTop: 16, marginBottom: 16 }}>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text.dark, textAlign }}>
+            {t('profile')}
+          </Text>
+          <Text style={{ fontSize: 12, color: colors.text.gray, textAlign, marginTop: 4 }}>
+            {t('profileSubtitle')}
           </Text>
         </View>
 
-        {/* User Info Card */}
-        <Card style={styles.userCard}>
-          <View
-            style={[
-              styles.userHeader,
-              { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-            ]}
-          >
-            <Image source={{ uri: USER_PROFILE.avatar }} style={styles.avatar} />
+        {/* User Card */}
+        <Card style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: flexDir, alignItems: 'center', marginBottom: 12 }}>
+            <Image
+              source={{ uri: USER_PROFILE.avatar }}
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                backgroundColor: colors.background.light,
+              }}
+            />
             <View
-              style={[
-                styles.userInfo,
-                {
-                  marginRight: I18nManager.isRTL ? 0 : 12,
-                  marginLeft: I18nManager.isRTL ? 12 : 0,
-                  alignItems: I18nManager.isRTL ? 'flex-end' : 'flex-start',
-                },
-              ]}
+              style={{
+                flex: 1,
+                marginHorizontal: 12,
+                alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start',
+              }}
             >
-              <View style={[styles.nameRow, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-                <Text style={styles.userName}>{USER_PROFILE.name}</Text>
-                {USER_PROFILE.verified && <Text style={styles.verified}>✓</Text>}
+              <View style={{ flexDirection: flexDir, alignItems: 'center', gap: 4 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text.dark }}>
+                  {USER_PROFILE.name}
+                </Text>
+                {USER_PROFILE.verified && (
+                  <Text style={{ color: colors.primary.green, fontSize: 14 }}>✓</Text>
+                )}
               </View>
-              <Text style={styles.userPhone}>{USER_PROFILE.phone}</Text>
-              <Text style={styles.userEmail}>{USER_PROFILE.email}</Text>
+              <Text style={{ fontSize: 12, color: colors.text.gray, marginTop: 2 }}>
+                {USER_PROFILE.phone}
+              </Text>
+              <Text style={{ fontSize: 11, color: colors.text.gray }}>{USER_PROFILE.email}</Text>
             </View>
           </View>
-          <TouchableOpacity style={styles.editButton}>
-            <Text style={styles.editIcon}>✏️</Text>
-            <Text style={styles.editText}>تعديل الملف الشخصي</Text>
+          <TouchableOpacity
+            style={{
+              flexDirection: flexDir,
+              alignItems: 'center',
+              paddingTop: 12,
+              borderTopWidth: 1,
+              borderTopColor: colors.border.light,
+              gap: 6,
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ fontSize: 14 }}>✏️</Text>
+            <Text style={{ fontSize: 13, color: colors.primary.green, fontWeight: '600' }}>
+              {t('editProfile')}
+            </Text>
           </TouchableOpacity>
         </Card>
 
-        {/* Membership Section */}
-        <Card style={styles.membershipCard}>
-          <View
-            style={[
-              styles.membershipContent,
-              { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-            ]}
-          >
-            <Text style={styles.starIcon}>⭐</Text>
+        {/* Premium Membership */}
+        <Card
+          style={{
+            marginBottom: 16,
+            backgroundColor: colors.background.lightTeal,
+            borderLeftWidth: 4,
+            borderLeftColor: colors.primary.green,
+          }}
+        >
+          <View style={{ flexDirection: flexDir, alignItems: 'center' }}>
+            <Text style={{ fontSize: 28 }}>⭐</Text>
             <View
-              style={[
-                styles.membershipInfo,
-                {
-                  marginRight: I18nManager.isRTL ? 0 : 12,
-                  marginLeft: I18nManager.isRTL ? 12 : 0,
-                  alignItems: I18nManager.isRTL ? 'flex-end' : 'flex-start',
-                },
-              ]}
+              style={{
+                flex: 1,
+                marginHorizontal: 12,
+                alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start',
+              }}
             >
-              <Text style={styles.membershipTitle}>عضوية مميزة</Text>
-              <Text style={styles.membershipDesc}>احصل على خصومات وعروض حصرية</Text>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.text.dark, marginBottom: 2 }}>
+                {t('premiumMembership')}
+              </Text>
+              <Text style={{ fontSize: 11, color: colors.text.gray }}>{t('premiumDescription')}</Text>
             </View>
           </View>
         </Card>
 
-        {/* Saved Addresses Section */}
-        <View style={styles.section}>
-          <View style={[styles.sectionHeader, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}>
-            <Text style={styles.sectionTitle}>العناوين المحفوظة</Text>
-            <TouchableOpacity
-              onPress={() => setExpandedAddresses(!expandedAddresses)}
-            >
-              <Text style={styles.sectionToggle}>{expandedAddresses ? '▼' : '▶'}</Text>
+        {/* Saved Addresses */}
+        <View style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: flexDir, justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text.dark }}>
+              {t('savedAddresses')} ({addresses.length})
+            </Text>
+            <TouchableOpacity onPress={() => router.push('/addresses')}>
+              <Text style={{ fontSize: 12, color: colors.primary.green, fontWeight: '600' }}>
+                {t('viewAll')}
+              </Text>
             </TouchableOpacity>
           </View>
-
-          {expandedAddresses && (
-            <View style={styles.addressesList}>
-              {SAVED_ADDRESSES.map((addr) => (
-                <Card key={addr.id} style={styles.addressCard} padding={12}>
-                  <View
-                    style={[
-                      styles.addressContent,
-                      { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-                    ]}
-                  >
-                    <Text style={styles.addressIcon}>📍</Text>
-                    <View
-                      style={[
-                        styles.addressDetails,
-                        {
-                          marginRight: I18nManager.isRTL ? 0 : 8,
-                          marginLeft: I18nManager.isRTL ? 8 : 0,
-                          alignItems: I18nManager.isRTL ? 'flex-end' : 'flex-start',
-                        },
-                      ]}
-                    >
-                      <Text style={styles.addressType}>{addr.type}</Text>
-                      <Text style={styles.addressText}>{addr.address}</Text>
-                    </View>
+          <Card style={{ padding: 0 }}>
+            {addresses.slice(0, 2).map((addr, idx) => (
+              <TouchableOpacity
+                key={addr.id}
+                onPress={() => router.push(`/edit-address?id=${addr.id}`)}
+                style={{
+                  flexDirection: flexDir,
+                  alignItems: 'center',
+                  paddingVertical: 12,
+                  paddingHorizontal: 16,
+                  borderBottomWidth: idx < Math.min(addresses.length, 2) - 1 ? 1 : 0,
+                  borderBottomColor: colors.border.light,
+                  gap: 12,
+                }}
+              >
+                <Text style={{ fontSize: 18 }}>📍</Text>
+                <View style={{ flex: 1, alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start' }}>
+                  <View style={{ flexDirection: flexDir, alignItems: 'center', gap: 6 }}>
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text.dark }}>
+                      {t(addr.label as any) || addr.label}
+                    </Text>
+                    {addr.isDefault && (
+                      <View
+                        style={{
+                          paddingHorizontal: 6,
+                          paddingVertical: 2,
+                          backgroundColor: colors.primary.green,
+                          borderRadius: 4,
+                        }}
+                      >
+                        <Text style={{ fontSize: 9, color: '#fff', fontWeight: '700' }}>
+                          {t('primary')}
+                        </Text>
+                      </View>
+                    )}
                   </View>
-                </Card>
-              ))}
-            </View>
-          )}
+                  <Text style={{ fontSize: 11, color: colors.text.gray, marginTop: 2 }} numberOfLines={1}>
+                    {addr.address}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              onPress={() => router.push('/edit-address')}
+              style={{
+                flexDirection: flexDir,
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                borderTopWidth: 1,
+                borderTopColor: colors.border.light,
+                gap: 8,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ fontSize: 16, color: colors.primary.green }}>+</Text>
+              <Text style={{ fontSize: 12, color: colors.primary.green, fontWeight: '600' }}>
+                {t('addNewAddress')}
+              </Text>
+            </TouchableOpacity>
+          </Card>
         </View>
 
-        {/* Payment Methods Section */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign: I18nManager.isRTL ? 'right' : 'left', marginBottom: 12 }]}>
-            طرق الدفع
+        {/* Payment Methods */}
+        <View style={{ marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text.dark, textAlign, marginBottom: 8 }}>
+            {t('paymentMethods')}
           </Text>
-          <Card style={styles.paymentCard}>
-            {PAYMENT_METHODS.slice(0, 2).map((method) => (
-              <View key={method.id}>
+          <Card style={{ padding: 0 }}>
+            {PAYMENT_METHODS.slice(0, 3).map((method, idx) => (
+              <View
+                key={method.id}
+                style={{
+                  flexDirection: flexDir,
+                  alignItems: 'center',
+                  paddingVertical: 12,
+                  paddingHorizontal: 16,
+                  gap: 12,
+                  borderBottomWidth: idx < 2 ? 1 : 0,
+                  borderBottomColor: colors.border.light,
+                }}
+              >
                 <View
-                  style={[
-                    styles.paymentItem,
-                    { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-                  ]}
-                >
-                  <View style={styles.paymentRadio} />
-                  <Text style={styles.paymentName}>{method.name}</Text>
-                </View>
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    borderWidth: 2,
+                    borderColor: method.selected ? colors.primary.green : colors.border.medium,
+                    backgroundColor: method.selected ? colors.primary.green : 'transparent',
+                  }}
+                />
+                <Text style={{ fontSize: 13, color: colors.text.dark, fontWeight: '500', flex: 1, textAlign }}>
+                  {method.name}
+                </Text>
               </View>
             ))}
           </Card>
         </View>
 
-        {/* Settings Section */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { textAlign: I18nManager.isRTL ? 'right' : 'left', marginBottom: 12 }]}>
-            الإعدادات
+        {/* Settings & Theme & Language */}
+        <View style={{ marginBottom: 16 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text.dark, textAlign, marginBottom: 8 }}>
+            {t('settings')}
           </Text>
-          <Card style={styles.settingsList}>
+          <Card style={{ padding: 0 }}>
+            {/* Notifications */}
             <View
-              style={[
-                styles.settingItem,
-                { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-              ]}
+              style={{
+                flexDirection: flexDir,
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                gap: 12,
+              }}
             >
-              <Text style={styles.settingIcon}>{'🌙'}</Text>
-              <View style={styles.settingLabel}>
-                <Text style={styles.settingTitle}>الإشعارات</Text>
-              </View>
+              <Text style={{ fontSize: 20 }}>🔔</Text>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.text.dark, fontWeight: '500', textAlign }}>
+                {t('notifications')}
+              </Text>
               <Switch
                 value={notificationsEnabled}
                 onValueChange={setNotificationsEnabled}
-                trackColor={{ false: Colors.border.light, true: Colors.primary.green }}
+                trackColor={{ false: colors.border.light, true: colors.primary.green }}
+                thumbColor="#fff"
               />
             </View>
-            <View style={styles.divider} />
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
-              ]}
+            <View style={{ height: 1, backgroundColor: colors.border.light }} />
+            {/* Dark Mode */}
+            <View
+              style={{
+                flexDirection: flexDir,
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                gap: 12,
+              }}
             >
-              <Text style={styles.settingIcon}>🌐</Text>
-              <View style={styles.settingLabel}>
-                <Text style={styles.settingTitle}>المساعدة والدعم</Text>
+              <Text style={{ fontSize: 20 }}>{theme === 'dark' ? '🌙' : '☀️'}</Text>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.text.dark, fontWeight: '500', textAlign }}>
+                {theme === 'dark' ? t('darkMode') : t('lightMode')}
+              </Text>
+              <Switch
+                value={theme === 'dark'}
+                onValueChange={toggleTheme}
+                trackColor={{ false: colors.border.light, true: colors.primary.green }}
+                thumbColor="#fff"
+              />
+            </View>
+            <View style={{ height: 1, backgroundColor: colors.border.light }} />
+            {/* Language */}
+            <View
+              style={{
+                flexDirection: flexDir,
+                alignItems: 'center',
+                paddingVertical: 12,
+                paddingHorizontal: 16,
+                gap: 12,
+              }}
+            >
+              <Text style={{ fontSize: 20 }}>🌐</Text>
+              <Text style={{ flex: 1, fontSize: 13, color: colors.text.dark, fontWeight: '500', textAlign }}>
+                {t('language')}
+              </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  backgroundColor: colors.background.light,
+                  borderRadius: 8,
+                  padding: 2,
+                }}
+              >
+                <TouchableOpacity
+                  onPress={() => setLanguage('ar')}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    backgroundColor: language === 'ar' ? colors.primary.green : 'transparent',
+                    borderRadius: 6,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: language === 'ar' ? '#fff' : colors.text.dark,
+                    }}
+                  >
+                    عربي
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setLanguage('en')}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    backgroundColor: language === 'en' ? colors.primary.green : 'transparent',
+                    borderRadius: 6,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontWeight: '700',
+                      color: language === 'en' ? '#fff' : colors.text.dark,
+                    }}
+                  >
+                    EN
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <Text style={styles.arrow}>{I18nManager.isRTL ? '←' : '→'}</Text>
-            </TouchableOpacity>
+            </View>
+            {/* Other settings list */}
+            {settingsItems.map((item) => (
+              <React.Fragment key={item.title}>
+                <View style={{ height: 1, backgroundColor: colors.border.light }} />
+                <TouchableOpacity
+                  onPress={item.onPress}
+                  style={{
+                    flexDirection: flexDir,
+                    alignItems: 'center',
+                    paddingVertical: 12,
+                    paddingHorizontal: 16,
+                    gap: 12,
+                  }}
+                >
+                  <Text style={{ fontSize: 20 }}>{item.icon}</Text>
+                  <View style={{ flex: 1, alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start' }}>
+                    <Text style={{ fontSize: 13, color: colors.text.dark, fontWeight: '600' }}>
+                      {item.title}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: colors.text.gray, marginTop: 2 }}>
+                      {item.subtitle}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 14, color: colors.text.gray }}>
+                    {isRTL ? '←' : '→'}
+                  </Text>
+                </TouchableOpacity>
+              </React.Fragment>
+            ))}
           </Card>
         </View>
 
-        {/* Logout Button */}
         <Button
-          title="تسجيل الخروج"
+          title={t('logout')}
           variant="outline"
-          onPress={() => console.log('Logout')}
-          style={styles.logoutButton}
+          onPress={() => {}}
+          style={{ marginVertical: 16, marginBottom: 24 }}
         />
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background.white,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
-  header: {
-    marginTop: 12,
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-  },
-  userCard: {
-    marginBottom: 16,
-  },
-  userHeader: {
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: Colors.background.light,
-  },
-  userInfo: {
-    flex: 1,
-  },
-  nameRow: {
-    alignItems: 'center',
-    gap: 4,
-    marginBottom: 4,
-  },
-  userName: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-  },
-  verified: {
-    color: Colors.primary.green,
-    fontSize: 16,
-  },
-  userPhone: {
-    fontSize: 12,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-    marginBottom: 2,
-  },
-  userEmail: {
-    fontSize: 12,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  editButton: {
-    flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row',
-    alignItems: 'center',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
-    gap: 6,
-  },
-  editIcon: {
-    fontSize: 16,
-  },
-  editText: {
-    fontSize: 13,
-    color: Colors.primary.green,
-    fontFamily: 'Arial',
-    fontWeight: '600',
-  },
-  membershipCard: {
-    marginBottom: 20,
-    backgroundColor: Colors.background.lightTeal,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.primary.green,
-  },
-  membershipContent: {
-    alignItems: 'center',
-  },
-  membershipIcon: {
-    fontSize: 28,
-  },
-  membershipInfo: {
-    flex: 1,
-  },
-  membershipTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 2,
-  },
-  membershipDesc: {
-    fontSize: 12,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  section: {
-    marginBottom: 20,
-  },
-  sectionHeader: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-  },
-  sectionToggle: {
-    fontSize: 12,
-    color: Colors.primary.green,
-    fontWeight: '600',
-  },
-  addressesList: {
-    gap: 8,
-  },
-  addressCard: {
-    padding: 12,
-  },
-  addressContent: {
-    alignItems: 'center',
-  },
-  addressIcon: {
-    fontSize: 20,
-  },
-  addressDetails: {
-    flex: 1,
-  },
-  addressType: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    marginBottom: 2,
-  },
-  addressText: {
-    fontSize: 11,
-    color: Colors.text.gray,
-    fontFamily: 'Arial',
-  },
-  paymentCard: {
-    padding: 0,
-  },
-  paymentItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 12,
-  },
-  paymentRadio: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: Colors.border.light,
-  },
-  paymentName: {
-    fontSize: 13,
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    fontWeight: '500',
-  },
-  settingsList: {
-    padding: 0,
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 12,
-  },
-  settingIcon: {
-    fontSize: 20,
-    marginRight: 4,
-  },
-  settingLabel: {
-    flex: 1,
-  },
-  settingTitle: {
-    fontSize: 13,
-    color: Colors.text.dark,
-    fontFamily: 'Arial',
-    fontWeight: '500',
-  },
-  arrow: {
-    fontSize: 14,
-    color: Colors.text.gray,
-  },
-  logoutButton: {
-    marginVertical: 16,
-    marginBottom: 24,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.border.light,
-  },
-  starIcon: {
-    fontSize: 28,
-  },
-});
