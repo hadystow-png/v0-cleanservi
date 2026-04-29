@@ -14,21 +14,22 @@
     "preset": "jest-expo"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "~2.2.0",
+    "@react-native-community/netinfo": "~11.5.2",
     "expo": "~55.0.0",
-    "expo-router": "~55.0.0",
     "expo-constants": "~55.0.0",
     "expo-font": "~55.0.0",
     "expo-linear-gradient": "~55.0.0",
+    "expo-router": "~55.0.0",
     "expo-splash-screen": "~55.0.0",
     "react": "19.2.0",
+    "react-dom": "19.2.0",
     "react-native": "0.83.6",
     "react-native-gesture-handler": "~2.30.0",
     "react-native-reanimated": "~4.2.1",
     "react-native-screens": "~4.23.0",
     "react-native-svg": "15.15.3",
-    "react-native-web": "~0.21.0",
-    "@react-native-async-storage/async-storage": "~2.2.0",
-    "@react-native-community/netinfo": "~11.5.2"
+    "react-native-web": "~0.21.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
