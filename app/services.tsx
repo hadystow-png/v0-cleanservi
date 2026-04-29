@@ -7,22 +7,22 @@ import {
   FlatList,
   I18nManager,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import Colors from '../constants/Colors';
 import ScreenHeader from '../components/ScreenHeader';
 import ServiceCard from '../components/ServiceCard';
 import { SERVICES } from '../constants/mockData';
 
 export default function ServicesScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
 
   const handleServicePress = (serviceId: string) => {
     console.log('Service selected:', serviceId);
-    navigation.navigate('booking');
+    router.push('/booking');
   };
 
   const handleBackPress = () => {
-    navigation.goBack();
+    router.back();
   };
 
   const renderServiceItem = ({ item }: { item: typeof SERVICES[0] }) => (

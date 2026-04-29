@@ -11,7 +11,7 @@ import {
   Modal,
   FlatList,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import Colors from '../constants/Colors';
 import ScreenHeader from '../components/ScreenHeader';
 import Button from '../components/Button';
@@ -20,7 +20,7 @@ import CleanerCard from '../components/CleanerCard';
 import { SAVED_ADDRESSES, CLEANERS } from '../constants/mockData';
 
 export default function BookingScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [selectedAddress, setSelectedAddress] = useState('addr1');
   const [selectedDate, setSelectedDate] = useState('');
@@ -52,7 +52,7 @@ export default function BookingScreen() {
       time: selectedTime,
       cleaner: selectedCleaner,
     });
-    navigation.navigate('tracking');
+    router.push('/tracking');
   };
 
   const renderStepContent = () => {

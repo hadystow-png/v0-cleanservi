@@ -44,10 +44,7 @@ export default function CleanerCard({
       activeOpacity={0.8}
     >
       <Card
-        style={[
-          styles.card,
-          selected && { borderWidth: 2, borderColor: Colors.primary.blue },
-        ]}
+        style={selected ? { ...styles.card, borderWidth: 2, borderColor: Colors.primary.blue } : styles.card}
       >
         <View
           style={[styles.header, { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' }]}

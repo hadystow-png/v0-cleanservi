@@ -5,126 +5,89 @@ import {
   StyleSheet,
   ViewStyle,
   TextStyle,
-  ActivityIndicator,
+  StyleProp,
 } from 'react-native';
 import Colors from '../constants/Colors';
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline' | 'success';
-  size?: 'small' | 'medium' | 'large';
+  variant?: 'primary' | 'outline' | 'ghost';
   disabled?: boolean;
-  loading?: boolean;
-  fullWidth?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export default function Button({
   title,
   onPress,
   variant = 'primary',
-  size = 'large',
   disabled = false,
-  loading = false,
-  fullWidth = true,
   style,
 }: ButtonProps) {
-  const buttonStyle = [
-    styles.button,
-    styles[`button${variant.charAt(0).toUpperCase() + variant.slice(1)}`],
-    styles[`button${size.charAt(0).toUpperCase() + size.slice(1)}`],
-    fullWidth && styles.buttonFullWidth,
-    disabled && styles.buttonDisabled,
-    style,
-  ];
+  const buttonStyleMap: Record<string, ViewStyle> = {
+    primary: styles.buttonPrimary,
+    outline: styles.buttonOutline,
+    ghost: styles.buttonGhost,
+  };
 
-  const textStyle = [
-    styles.buttonText,
-    styles[`text${variant.charAt(0).toUpperCase() + variant.slice(1)}`],
-    styles[`text${size.charAt(0).toUpperCase() + size.slice(1)}`],
-  ];
+  const textStyleMap: Record<string, TextStyle> = {
+    primary: styles.textPrimary,
+    outline: styles.textOutline,
+    ghost: styles.textGhost,
+  };
 
   return (
     <TouchableOpacity
-      style={buttonStyle}
       onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={0.8}
+      disabled={disabled}
+      activeOpacity={0.7}
+      style={[
+        styles.button,
+        buttonStyleMap[variant],
+        disabled && styles.buttonDisabled,
+        style,
+      ]}
     >
-      {loading ? (
-        <ActivityIndicator color={variant === 'outline' ? Colors.primary.green : 'white'} />
-      ) : (
-        <Text style={textStyle}>{title}</Text>
-      )}
+      <Text style={[styles.buttonText, textStyleMap[variant]]}>
+        {title}
+      </Text>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonSmall: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-  },
-  buttonMedium: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  buttonLarge: {
     paddingVertical: 14,
     paddingHorizontal: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonPrimary: {
     backgroundColor: Colors.primary.green,
   },
-  buttonSecondary: {
-    backgroundColor: Colors.primary.blue,
-  },
-  buttonSuccess: {
-    backgroundColor: Colors.status.success,
-  },
   buttonOutline: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: Colors.primary.green,
+    backgroundColor: 'transparent',
+  },
+  buttonGhost: {
+    backgroundColor: 'transparent',
   },
   buttonDisabled: {
     opacity: 0.5,
   },
-  buttonFullWidth: {
-    width: '100%',
-  },
   buttonText: {
-    fontFamily: 'Cairo',
-    fontWeight: '600',
-  },
-  textSmall: {
-    fontSize: 12,
-  },
-  textMedium: {
     fontSize: 14,
-  },
-  textLarge: {
-    fontSize: 16,
+    fontWeight: '600',
   },
   textPrimary: {
     color: 'white',
   },
-  textSecondary: {
-    color: 'white',
-  },
-  textSuccess: {
-    color: 'white',
-  },
   textOutline: {
     color: Colors.primary.green,
+  },
+  textGhost: {
+    color: Colors.text.dark,
   },
 });

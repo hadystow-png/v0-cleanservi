@@ -72,9 +72,7 @@ export default function ProfileScreen() {
               { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
             ]}
           >
-            <View style={styles.membershipIcon}>
-              <Text style={styles.starIcon}>⭐</Text>
-            </View>
+            <Text style={styles.starIcon}>⭐</Text>
             <View
               style={[
                 styles.membershipInfo,
@@ -167,9 +165,7 @@ export default function ProfileScreen() {
                 { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
               ]}
             >
-              <View style={styles.settingIcon}>
-                <Text>🔔</Text>
-              </View>
+              <Text style={styles.settingIcon}>{'🌙'}</Text>
               <View style={styles.settingLabel}>
                 <Text style={styles.settingTitle}>الإشعارات</Text>
               </View>
@@ -186,9 +182,7 @@ export default function ProfileScreen() {
                 { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
               ]}
             >
-              <View style={styles.settingIcon}>
-                <Text>🎧</Text>
-              </View>
+              <Text style={styles.settingIcon}>🌐</Text>
               <View style={styles.settingLabel}>
                 <Text style={styles.settingTitle}>المساعدة والدعم</Text>
               </View>
